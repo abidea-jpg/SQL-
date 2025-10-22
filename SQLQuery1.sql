@@ -1,100 +1,75 @@
-﻿CREATE DATABASE İMDb;
-USE IMDb;
+﻿CREATE DATABASE İmdb;
+USE Imdb;
 
-CREATE TABLE Directors 
-(
-    DirectorID INT PRIMARY KEY AUTO_INCREMENT,
-    DirectorName VARCHAR(100) NOT NULL
-);
- 
- CREATE TABLE Actors 
- (
-    ActorID INT PRIMARY KEY AUTO_INCREMENT,
-    ActorName VARCHAR(100) NOT NULL
+CREATE TABLE Movies(
+Id INT PRIMARY KEY IDENTITY,
+Name NVARCHAR(100),
+Imdb DECIMAL(3,1),
+Duration INT 
 );
 
-CREATE TABLE Genres 
-(
-    GenreID INT PRIMARY KEY AUTO_INCREMENT,
-    GenreName VARCHAR(50) NOT NULL
+CREATE TABLE Actors (
+Id INT PRIMARY KEY IDENTITY,
+Name NVARCHAR(100)
 );
 
-CREATE TABLE Movies 
-(
-    MovieID INT PRIMARY KEY AUTO_INCREMENT,
-    MovieName VARCHAR(150) NOT NULL,
-    ImdbPoint DECIMAL(3,1) NOT NULL,
-    Duration INT,  -- dəqiqə ilə
-    GenreID INT,
-    DirectorID INT,
-    ActorID INT,
-    FOREIGN KEY (GenreID) REFERENCES Genres(GenreID),
-    FOREIGN KEY (DirectorID) REFERENCES Directors(DirectorID),
-    FOREIGN KEY (ActorID) REFERENCES Actors(ActorID)
+CREATE TABLE Directors ( 
+Id INT PRIMARY KEY IDENTITY,
+Name NVARCHAR(100)
 );
 
-INSERT INTO Genres (GenreName) VALUES
-('Action'), ('Drama'), ('Comedy'), ('Sci-Fi'), ('Adventure');
- 
- INSERT INTO Directors (DirectorName) VALUES
-('Christopher Nolan'), ('Quentin Tarantino'), ('James Cameron'), ('Steven Spielberg');\
+CREATE TABLE Genres ( 
+Id INT PRIMARY KEY IDENTITY,
+Name NVARCHAR(100)
+);
 
-INSERT INTO Actors (ActorName) VALUES
-('Leonardo DiCaprio'), ('Brad Pitt'), ('Tom Cruise'), ('Matt Damon');
+CREATE TABLE MovireActors ( 
+MovieId INT,
+ActorId INT,
+PRIMARY KEY (MovieId, ActorId),
+FOREIGN KEY (MovieId) REFERENCES Movies(Id),
+FOREIGN KEY (ActorId) REFERENCES Actors(Id)
+);
 
-INSERT INTO Movies (MovieName, ImdbPoint, Duration, GenreID, DirectorID, ActorID) VALUES
-('Inception', 8.8, 148, 4, 1, 1),
-('Titanic', 7.9, 195, 2, 3, 1),
-('Fight Club', 8.8, 139, 2, 2, 2),
-('Interstellar', 8.6, 169, 4, 1, 4),
-('The Martian', 8.0, 144, 5, 4, 4),
-('Django Unchained', 8.4, 165, 1, 2, 2),
-('Tenet', 7.5, 150, 1, 1, 3),
-('Avatar', 7.8, 162, 5, 3, 3);
+CREATE TABLE MovireActors ( 
+MovieId INT,
+DirectorId INT,
+PRIMARY KEY (MovieId, DirectorId), 
+FOREIGN KEY (MovieId) REFERENCES Movies(id)
+FOREIGN KEY (DirectorId) REFERENCES Directors(Id)
+);
 
+CREATE TABLE MovieGenres (
+    GenreId INT NOT NULL,
+    MovieId INT NOT NULL,
+    FOREIGN KEY (GenreId) REFERENCES Genres(Id),
+    FOREIGN KEY (MovieId) REFERENCES Movies(Id),
+    PRIMARY KEY (GenreId, MovieId)
+);
 
-SELECT 
-    m.MovieName,
-    m.ImdbPoint,
-    g.GenreName,
-    d.DirectorName,
-    a.ActorName
-FROM Movies m
-JOIN Genres g ON m.GenreID = g.GenreID
-JOIN Directors d ON m.DirectorID = d.DirectorID
-JOIN Actors a ON m.ActorID = a.ActorID
-WHERE m.ImdbPoint > 6;
+INSERT INTO Actors (Name) VALUES
+('Tom Hanks'), ('Leonardo DiCaprio'), ('Morgan Freeman');
 
+INSERT INTO Directors (Name) VALUES
+('Steven Spielberg'), ('Christopher Nolan');
 
-SELECT 
-    m.MovieName,
-    m.ImdbPoint,
-    g.GenreName
-FROM Movies m
-JOIN Genres g ON m.GenreID = g.GenreID
-WHERE g.GenreName LIKE '%a%';
+INSERT INTO Genres (Name) VALUES
+('Drama'), ('Action'), ('Comedy');
 
+INSERT INTO Movies (Name) VALUES
+('Inception'), ('Forrest Gump'), ('The Dark Knight');
 
-SELECT 
-    m.MovieName,
-    m.ImdbPoint,
-    m.Duration,
-    g.GenreName
-FROM Movies m
-JOIN Genres g ON m.GenreID = g.GenreID
-WHERE LENGTH(m.MovieName) > 10
-  AND m.MovieName LIKE '%t';
+INSERT INTO MovieActors (ActorId, MovieId) VALUES
+(2, 1), -- Leonardo → Inception
+(1, 2), -- Tom Hanks → Forrest Gump
+(3, 3); -- Morgan Freeman → The Dark Knight
 
+INSERT INTO MovieDirectors (DirectorId, MovieId) VALUES
+(2, 1), -- Nolan → Inception
+(1, 2), -- Spielberg → Forrest Gump
+(2, 3); -- Nolan → The Dark Knight
 
-SELECT 
-    m.MovieName,
-    m.ImdbPoint,
-    g.GenreName,
-    d.DirectorName,
-    a.ActorName
-FROM Movies m
-JOIN Genres g ON m.GenreID = g.GenreID
-JOIN Directors d ON m.DirectorID = d.DirectorID
-JON Actors a ON m.ActorID = a.ActorID
-WHERE m.ImdbPoint > (SELECT AVG(ImdbPoint) FROM Movies)
-ORDER BY m.ImdbPoint DESC;
+INSERT INTO MovieGenres (GenreId, MovieId) VALUES
+(1, 2), -- Drama → Forrest Gump
+(2, 3), -- Action → The Dark Knight
+(2, 1); -- Action → Inception
